@@ -104,19 +104,27 @@
             color: var(--primary);
         }
 
-        /* Image Preview styling */
-        .image-upload-box {
-            margin-top: 10px;
+        /* Image Gallery Styling (สำหรับโชว์หลายรูป) */
+        .image-preview-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .preview-wrapper {
+            position: relative;
+            aspect-ratio: 4/3;
+            border: 1px dashed var(--gray-200);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            background: #fafafa;
         }
 
         .preview-img {
-            max-width: 100%;
-            max-height: 250px;
-            margin-top: 10px;
-            border-radius: var(--border-radius);
-            display: none;
-            object-fit: contain;
-            border: 1px dashed var(--gray-200);
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         /* Learning Section */
@@ -160,7 +168,7 @@
             padding-top: 20px;
         }
 
-        /* Print Media Query - สำหรับเวลาสั่งพิมพ์หรือเซฟ PDF */
+        /* Print Media Query */
         @media print {
             body { background-color: #fff; padding: 0; }
             .container { box-shadow: none; padding: 0; max-width: 100%; }
@@ -172,6 +180,7 @@
             }
             .task-card { border: 1px solid #ccc; border-left: 5px solid #000; page-break-inside: avoid; }
             .learning-section { background: transparent; border: 1px solid #ccc; }
+            .image-preview-gallery { grid-template-columns: repeat(3, 1fr); } /* ล็อคคอลัมน์ตอนพิมพ์ */
         }
     </style>
 </head>
@@ -195,7 +204,7 @@
     <!-- ส่วนของรายการงาน -->
     <div class="task-section">
         <div id="task-container">
-            <!-- การ์ดงานใบแรก (เริ่มต้น) -->
+            <!-- การ์ดงานใบแรก -->
             <div class="task-card" data-task-id="1">
                 <div class="task-header">
                     <span class="task-title">งานที่ 1</span>
@@ -222,10 +231,10 @@
                     <textarea placeholder="แนวทางการแก้ไข หรือการจัดการเบื้องต้น"></textarea>
                 </div>
 
-                <div class="form-group image-upload-box">
-                    <label>แนบรูปภาพประกอบงาน:</label>
-                    <input type="file" accept="image/*" onchange="previewImage(this)">
-                    <img class="preview-img" alt="ตัวอย่างรูปภาพประกอบงาน">
+                <div class="form-group">
+                    <label>แนบรูปภาพประกอบงาน (เลือกได้หลายรูป):</label>
+                    <input type="file" accept="image/*" multiple onchange="previewMultipleImages(this)">
+                    <div class="image-preview-gallery"></div>
                 </div>
             </div>
         </div>
@@ -239,14 +248,14 @@
         <div class="form-group">
             <textarea placeholder="วันนี้คุณได้เรียนรู้อะไรใหม่ๆ หรือมีข้อคิดอะไรจากการทำงานบ้าง..." style="min-height: 100px; border-color: #bbf7d0;"></textarea>
         </div>
-        <div class="form-group image-upload-box">
-            <label>แนบรูปภาพประกอบการเรียนรู้ (ถ้ามี):</label>
-            <input type="file" accept="image/*" onchange="previewImage(this)">
-            <img class="preview-img" alt="ตัวอย่างรูปภาพการเรียนรู้">
+        <div class="form-group">
+            <label>แนบรูปภาพประกอบการเรียนรู้ (เลือกได้หลายรูป):</label>
+            <input type="file" accept="image/*" multiple onchange="previewMultipleImages(this)">
+            <div class="image-preview-gallery"></div>
         </div>
     </div>
 
-    <!-- ปุ่มจัดการระบบ -->
+    <!-- ปุ่มพิมพ์ / เซฟ PDF -->
     <div class="action-buttons">
         <button type="button" class="btn btn-primary" onclick="window.print()">พิมพ์รายงาน / บันทึกเป็น PDF</button>
     </div>
@@ -258,7 +267,7 @@
 
     let taskCount = 1;
 
-    // ฟังก์ชันสำหรับเพิ่มการ์ดงานใหม่
+    // ฟังก์ชันเพิ่มการ์ดงานใหม่
     function addTask() {
         taskCount++;
         const container = document.getElementById('task-container');
@@ -290,10 +299,10 @@
                     <textarea placeholder="แนวทางการแก้ไข หรือการจัดการเบื้องต้น"></textarea>
                 </div>
 
-                <div class="form-group image-upload-box">
-                    <label>แนบรูปภาพประกอบงาน:</label>
-                    <input type="file" accept="image/*" onchange="previewImage(this)">
-                    <img class="preview-img" alt="ตัวอย่างรูปภาพประกอบงาน">
+                <div class="form-group">
+                    <label>แนบรูปภาพประกอบงาน (เลือกได้หลายรูป):</label>
+                    <input type="file" accept="image/*" multiple onchange="previewMultipleImages(this)">
+                    <div class="image-preview-gallery"></div>
                 </div>
             </div>
         `;
@@ -302,14 +311,14 @@
         reindexTasks();
     }
 
-    // ฟังก์ชันสำหรับลบการ์ดงาน
+    // ฟังก์ชันลบการ์ดงาน
     function removeTask(button) {
         const card = button.closest('.task-card');
         card.remove();
         reindexTasks();
     }
 
-    // ฟังก์ชันสำหรับเรียงลำดับเลขนับงานใหม่ให้ถูกต้องหลังจากมีการเพิ่มหรือลบ
+    // ฟังก์ชันรันเลขอักษรงานใหม่
     function reindexTasks() {
         const cards = document.querySelectorAll('#task-container .task-card');
         taskCount = 0;
@@ -319,21 +328,31 @@
         });
     }
 
-    // ฟังก์ชันสำหรับดึงภาพมาพรีวิวแสดงผลบนเว็บทันที
-    function previewImage(input) {
-        const preview = input.nextElementSibling;
-        const file = input.files[0];
+    // ฟังก์ชันประมวลผลและแสดงรูปภาพหลายๆ รูปพร้อมกัน
+    function previewMultipleImages(input) {
+        const gallery = input.nextElementSibling; // ดึงคลาส .image-preview-gallery ที่อยู่ต่อจาก input
+        gallery.innerHTML = ''; // ล้างรูปเก่าออกก่อนเมื่อเลือกใหม่
         
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                preview.src = e.target.result;
-                preview.style.display = 'block';
-            }
-            reader.readAsDataURL(file);
-        } else {
-            preview.src = '';
-            preview.style.display = 'none';
+        if (input.files) {
+            Array.from(input.files).forEach(file => {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    // สร้างกรอบรูป
+                    const wrapper = document.createElement('div');
+                    wrapper.classList.add('preview-wrapper');
+                    
+                    // สร้างแท็ก img
+                    const img = document.createElement('img');
+                    img.classList.add('preview-img');
+                    img.src = e.target.result;
+                    
+                    wrapper.appendChild(img);
+                    gallery.appendChild(wrapper);
+                }
+                
+                reader.readAsDataURL(file);
+            });
         }
     }
 </script>

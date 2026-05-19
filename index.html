@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Report - รายงานประจำวัน</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --success: #16a34a;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-700: #374151;
+            --border-radius: 8px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Helvetica Neue', Arial;
+            background-color: #f8fafc;
+            color: var(--gray-700);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e293b;
+            margin-bottom: 30px;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 10px;
+        }
+
+        .meta-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #1e293b;
+        }
+
+        input[type="text"], input[type="date"], textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--border-radius);
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Task Card Styling */
+        .task-section {
+            margin-bottom: 30px;
+        }
+
+        .task-card {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-left: 5px solid var(--primary);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--gray-100);
+            padding-bottom: 5px;
+        }
+
+        .task-title {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Image Preview styling */
+        .image-upload-box {
+            margin-top: 10px;
+        }
+
+        .preview-img {
+            max-width: 100%;
+            max-height: 250px;
+            margin-top: 10px;
+            border-radius: var(--border-radius);
+            display: none;
+            object-fit: contain;
+            border: 1px dashed var(--gray-200);
+        }
+
+        /* Learning Section */
+        .learning-section {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 30px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        
+        .btn-success { background-color: var(--success); color: white; width: 100%; justify-content: center; margin-bottom: 30px;}
+        .btn-success:hover { opacity: 0.9; }
+
+        .btn-danger { background-color: var(--danger); color: white; padding: 5px 10px; font-size: 12px; }
+        .btn-danger:hover { background-color: var(--danger-hover); }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            border-top: 1px solid var(--gray-200);
+            padding-top: 20px;
+        }
+
+        /* Print Media Query - สำหรับเวลาสั่งพิมพ์หรือเซฟ PDF */
+        @media print {
+            body { background-color: #fff; padding: 0; }
+            .container { box-shadow: none; padding: 0; max-width: 100%; }
+            .btn, .btn-danger, .btn-success, input[type="file"], .action-buttons { display: none !important; }
+            input[type="text"], input[type="date"], textarea {
+                border: none;
+                padding: 5px 0;
+                background: transparent;
+            }
+            .task-card { border: 1px solid #ccc; border-left: 5px solid #000; page-break-inside: avoid; }
+            .learning-section { background: transparent; border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Daily Report (รายงานประจำวัน)</h1>
+    
+    <!-- ข้อมูลทั่วไป -->
+    <div class="meta-info">
+        <div class="form-group">
+            <label for="report-date">วันที่:</label>
+            <input type="date" id="report-date">
+        </div>
+        <div class="form-group">
+            <label for="reporter-name">ผู้รายงาน:</label>
+            <input type="text" id="reporter-name" placeholder="ชื่อ-นามสกุล">
+        </div>
+    </div>
+
+    <!-- ส่วนของรายการงาน -->
+    <div class="task-section">
+        <div id="task-container">
+            <!-- การ์ดงานใบแรก (เริ่มต้น) -->
+            <div class="task-card" data-task-id="1">
+                <div class="task-header">
+                    <span class="task-title">งานที่ 1</span>
+                    <button type="button" class="btn btn-danger" onclick="removeTask(this)">ลบงานนี้</button>
+                </div>
+                
+                <div class="form-group">
+                    <label>ชื่องาน:</label>
+                    <input type="text" placeholder="ระบุชื่องานที่ทำ">
+                </div>
+                
+                <div class="form-group">
+                    <label>ปัญหาที่พบ:</label>
+                    <textarea placeholder="ระบุปัญหา หรืออุปสรรค (ถ้ามี)"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>สาเหตุ:</label>
+                    <textarea placeholder="ระบุสาเหตุของปัญหา"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>การแก้ไข:</label>
+                    <textarea placeholder="แนวทางการแก้ไข หรือการจัดการเบื้องต้น"></textarea>
+                </div>
+
+                <div class="form-group image-upload-box">
+                    <label>แนบรูปภาพประกอบงาน:</label>
+                    <input type="file" accept="image/*" onchange="previewImage(this)">
+                    <img class="preview-img" alt="ตัวอย่างรูปภาพประกอบงาน">
+                </div>
+            </div>
+        </div>
+
+        <button type="button" class="btn btn-success" onclick="addTask()">+ เพิ่มรายการงานใหม่</button>
+    </div>
+
+    <!-- ส่วนสรุปการเรียนรู้ -->
+    <div class="learning-section">
+        <h3 style="margin-top:0; color: #15803d;">💡 สิ่งที่ได้เรียนรู้วันนี้ (Learning of the Day)</h3>
+        <div class="form-group">
+            <textarea placeholder="วันนี้คุณได้เรียนรู้อะไรใหม่ๆ หรือมีข้อคิดอะไรจากการทำงานบ้าง..." style="min-height: 100px; border-color: #bbf7d0;"></textarea>
+        </div>
+        <div class="form-group image-upload-box">
+            <label>แนบรูปภาพประกอบการเรียนรู้ (ถ้ามี):</label>
+            <input type="file" accept="image/*" onchange="previewImage(this)">
+            <img class="preview-img" alt="ตัวอย่างรูปภาพการเรียนรู้">
+        </div>
+    </div>
+
+    <!-- ปุ่มจัดการระบบ -->
+    <div class="action-buttons">
+        <button type="button" class="btn btn-primary" onclick="window.print()">พิมพ์รายงาน / บันทึกเป็น PDF</button>
+    </div>
+</div>
+
+<script>
+    // ตั้งค่าวันที่ปัจจุบันให้โดยอัตโนมัติ
+    document.getElementById('report-date').valueAsDate = new Date();
+
+    let taskCount = 1;
+
+    // ฟังก์ชันสำหรับเพิ่มการ์ดงานใหม่
+    function addTask() {
+        taskCount++;
+        const container = document.getElementById('task-container');
+        
+        const taskHtml = `
+            <div class="task-card" data-task-id="${taskCount}">
+                <div class="task-header">
+                    <span class="task-title">งานที่ ${taskCount}</span>
+                    <button type="button" class="btn btn-danger" onclick="removeTask(this)">ลบงานนี้</button>
+                </div>
+                
+                <div class="form-group">
+                    <label>ชื่องาน:</label>
+                    <input type="text" placeholder="ระบุชื่องานที่ทำ">
+                </div>
+                
+                <div class="form-group">
+                    <label>ปัญหาที่พบ:</label>
+                    <textarea placeholder="ระบุปัญหา หรืออุปสรรค (ถ้ามี)"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>สาเหตุ:</label>
+                    <textarea placeholder="ระบุสาเหตุของปัญหา"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>การแก้ไข:</label>
+                    <textarea placeholder="แนวทางการแก้ไข หรือการจัดการเบื้องต้น"></textarea>
+                </div>
+
+                <div class="form-group image-upload-box">
+                    <label>แนบรูปภาพประกอบงาน:</label>
+                    <input type="file" accept="image/*" onchange="previewImage(this)">
+                    <img class="preview-img" alt="ตัวอย่างรูปภาพประกอบงาน">
+                </div>
+            </div>
+        `;
+        
+        container.insertAdjacentHTML('beforeend', taskHtml);
+        reindexTasks();
+    }
+
+    // ฟังก์ชันสำหรับลบการ์ดงาน
+    function removeTask(button) {
+        const card = button.closest('.task-card');
+        card.remove();
+        reindexTasks();
+    }
+
+    // ฟังก์ชันสำหรับเรียงลำดับเลขนับงานใหม่ให้ถูกต้องหลังจากมีการเพิ่มหรือลบ
+    function reindexTasks() {
+        const cards = document.querySelectorAll('#task-container .task-card');
+        taskCount = 0;
+        cards.forEach((card) => {
+            taskCount++;
+            card.querySelector('.task-title').textContent = `งานที่ ${taskCount}`;
+        });
+    }
+
+    // ฟังก์ชันสำหรับดึงภาพมาพรีวิวแสดงผลบนเว็บทันที
+    function previewImage(input) {
+        const preview = input.nextElementSibling;
+        const file = input.files[0];
+        
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        } else {
+            preview.src = '';
+            preview.style.display = 'none';
+        }
+    }
+</script>
+
+</body>
+</html>
